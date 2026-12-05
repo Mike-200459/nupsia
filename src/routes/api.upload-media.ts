@@ -1,17 +1,17 @@
 import { createAPIFileRoute } from "@tanstack/start/api";
 
-// Fonction pour générer la signature Cloudinary
-async function generateSignature(timestamp: number, apiSecret: string): Promise<string> {
-  const params = `timestamp=${timestamp}`;
-  const encoder = new TextEncoder();
-  const data = encoder.encode(params + apiSecret);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-}
-
 export const Route = createAPIFileRoute("/api/upload-media")({
   POST: async ({ request }) => {
+    // Fonction pour générer la signature Cloudinary
+    async function generateSignature(timestamp: number, apiSecret: string): Promise<string> {
+      const params = `timestamp=${timestamp}`;
+      const encoder = new TextEncoder();
+      const data = encoder.encode(params + apiSecret);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
     try {
       const body = await request.json();
       const { key, dataUrl } = body;
